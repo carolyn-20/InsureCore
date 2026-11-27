@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-insurecore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-insurecore}
+    volumes: ["pgdata:/var/lib/postgresql/data", "./infra/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-insurecore}"], interval: 5s, timeout: 3s, retries: 15}
+  redis:
+    image: redis:7-alpine
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10}
+  api:
+    build: ./apps/api
+    environment: {PORT: "4000", DATABASE_URL: "postgres://${POSTGRES_USER:-insurecore}:${POSTGRES_PASSWORD:-change_me_local_only}@db:5432/${POSTGRES_DB:-insurecore}", JWT_SECRET: "${JWT_SECRET:-local_dev_secret_change_me}", PREMIUM_URL: "http://premium:8001", ANALYTICS_URL: "http://analytics:8002", REDIS_URL: "redis://redis:6379"}
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_healthy}}
+    ports: ["4000:4000"]
+  premium:
+    build: ./apps/premium
+    ports: ["8001:8001"]
+  analytics:
+    build: ./apps/analytics
+    ports: ["8002:8002"]
+  web:
+    build: ./apps/web
+    environment: {NEXT_PUBLIC_API_URL: "http://localhost:4000/api"}
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes: {pgdata: {}}

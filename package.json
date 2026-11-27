@@ -1,0 +1,1 @@
+{"name":"insurecore","private":true,"version":"1.0.0","scripts":{"dev":"docker compose up --build","test":"npm --prefix apps/api test","test:api":"npm --prefix apps/api test"}}
