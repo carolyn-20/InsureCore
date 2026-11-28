@@ -49,7 +49,7 @@ services:
       - key: PORT
         value: "10000"
       - key: NEXT_PUBLIC_API_URL
-        value: https://insurecore-api.onrender.com/api
+        value: https://insurecore-api-6bps.onrender.com/api
 
 databases:
   - name: insurecore-db
