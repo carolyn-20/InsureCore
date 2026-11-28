@@ -1,0 +1,9 @@
+FROM node:20-alpine
+WORKDIR /app
+COPY apps/api/package*.json ./
+RUN npm install
+COPY apps/api/src ./src
+COPY apps/api/init-db.js ./init-db.js
+COPY infra/schema.sql ./schema.sql
+EXPOSE 10000
+CMD ["sh", "-c", "node init-db.js && npm start"]
